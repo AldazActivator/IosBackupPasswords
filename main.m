@@ -227,7 +227,7 @@ void initializeBackupManager(BackupManager *manager){
     }
 
     if (!backupKeyBagData || backupKeyBagData.length == 0) {
-        NSLog(@"❌ Error: backupKeyBagData es nulo o vacío.");
+        NSLog(@" Error: backupKeyBagData es nulo o vacío.");
         return;
     }
 
@@ -281,20 +281,20 @@ NSData *UnpackBackupManager(KeychainManager *manager, DBFileManager *file) {
                                                                          format:nil
                                                                           error:&error];
     if (!plistDict) {
-        NSLog(@"❌ Failed to read plist from file.");
+        NSLog(@" Failed to read plist from file.");
         return nil;
     }
 
     // Leer el manifiesto del backup
     NSDictionary *plistDictMani = [NSDictionary dictionaryWithContentsOfFile:manager->ManifiestPlist];
     if (!plistDictMani) {
-        NSLog(@"❌ Failed to read ManifiestPlist.");
+        NSLog(@" Failed to read ManifiestPlist.");
         return nil;
     }
 
     NSData *backupKeyBagData = plistDictMani[@"BackupKeyBag"];
     if (!backupKeyBagData) {
-        NSLog(@"❌ Could not find BackupKeyBag. Is this an encrypted backup?");
+        NSLog(@" Could not find BackupKeyBag. Is this an encrypted backup?");
         return nil;
     }
 
@@ -322,7 +322,7 @@ NSData *UnpackBackupManager(KeychainManager *manager, DBFileManager *file) {
     }
 
     if (![rootDictCandidate isKindOfClass:[NSDictionary class]]) {
-        NSLog(@"❌ rootDictCandidate is not a dictionary");
+        NSLog(@" rootDictCandidate is not a dictionary");
         return nil;
     }
 
@@ -330,7 +330,7 @@ NSData *UnpackBackupManager(KeychainManager *manager, DBFileManager *file) {
     NSNumber *protectionClass = rootDict[@"ProtectionClass"];
 
     if (!objectsArray || ![objectsArray isKindOfClass:[NSArray class]]) {
-        NSLog(@"❌ Could not find the $objects array.");
+        NSLog(@" Could not find the $objects array.");
         return nil;
     }
 
@@ -343,21 +343,21 @@ NSData *UnpackBackupManager(KeychainManager *manager, DBFileManager *file) {
     }
 
     if (!NsData) {
-        NSLog(@"❌ Could not find NS.data. Is this the correct structure?");
+        NSLog(@" Could not find NS.data. Is this the correct structure?");
         return nil;
     }
 
     const uint8_t *bytes = [NsData bytes];
     NSUInteger length = [NsData length];
     if (length <= 4) {
-        NSLog(@"❌ NSData is too short.");
+        NSLog(@" NSData is too short.");
         return nil;
     }
 
     NSData *NSDataKey = [NSData dataWithBytes:bytes + 4 length:length - 4];
 
     if (![key unlockWithPassphrase:manager->passPhrase]) {
-        NSLog(@"❌ Password wrong, fail to decrypt");
+        NSLog(@" Password wrong, fail to decrypt");
         return nil;
     }
 
@@ -436,7 +436,7 @@ int findASN1Index(NSArray<ITag *> *asn1Tags, NSString *target) {
         ITag *tag = asn1Tags[i];
 
         if (![tag.content isKindOfClass:[NSData class]]) {
-            NSLog(@"❌ findASN1Index: Expected NSData, got %@", [tag.content class]);
+            NSLog(@" findASN1Index: Expected NSData, got %@", [tag.content class]);
             continue;
         }
 
@@ -452,24 +452,24 @@ int findASN1Index(NSArray<ITag *> *asn1Tags, NSString *target) {
 
 NSString *extractASN1String(ITag *tag) {
     if (!tag) {
-        NSLog(@"❌ extractASN1String: Received nil tag.");
+        NSLog(@" extractASN1String: Received nil tag.");
         return nil;
     }
 
     if (![tag.content isKindOfClass:[NSData class]]) {
-        NSLog(@"❌ extractASN1String: Expected NSData, got %@", [tag.content class]);
+        NSLog(@" extractASN1String: Expected NSData, got %@", [tag.content class]);
         return nil;
     }
 
     NSData *data = (NSData *)tag.content;
     if (data.length == 0) {
-        NSLog(@"❌ extractASN1String: Empty NSData.");
+        NSLog(@" extractASN1String: Empty NSData.");
         return nil;
     }
 
     NSString *result = [[NSString alloc] initWithData:data encoding:NSUTF8StringEncoding];
     if (!result) {
-        NSLog(@"❌ extractASN1String: Failed to convert to NSString.");
+        NSLog(@" extractASN1String: Failed to convert to NSString.");
     }
     
     return result;
@@ -485,18 +485,18 @@ NSDate *parseTimestamp(NSString *timestamp) {
 
 NSInteger findIndexInArray(NSArray<ITag *> *array, NSInteger startIndex, NSInteger count, BOOL (^match)(ITag *tag)) {
     if (startIndex < 0 || startIndex >= (NSInteger)array.count) {
-        NSLog(@"❌ Error: startIndex fuera de rango (%ld).", (long)startIndex);
+        NSLog(@" Error: startIndex fuera de rango (%ld).", (long)startIndex);
         return -1;
     }
 
     if (count < 0 || startIndex + count > (NSInteger)array.count) {
-        NSLog(@"❌ Error: count fuera de rango (startIndex: %ld, count: %ld, total: %lu).", 
+        NSLog(@" Error: count fuera de rango (startIndex: %ld, count: %ld, total: %lu).", 
               (long)startIndex, (long)count, (unsigned long)array.count);
         return -1;
     }
 
     if (!match) {
-        NSLog(@"❌ Error: match no puede ser nil.");
+        NSLog(@" Error: match no puede ser nil.");
         return -1;
     }
 
@@ -612,9 +612,9 @@ void ExtractFilesBackup(BackupManager *manager) {
     NSError *error;
     BOOL saved = [xml writeToFile:filePath atomically:YES encoding:NSUTF8StringEncoding error:&error];
     if (saved) {
-        NSLog(@"✅ XML guardado en: %@", filePath);
+        NSLog(@" XML guardado en: %@", filePath);
     } else {
-        NSLog(@"❌ Error al guardar XML: %@", error.localizedDescription);
+        NSLog(@" Error al guardar XML: %@", error.localizedDescription);
     }
 }
 
