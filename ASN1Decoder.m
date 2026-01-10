@@ -23,7 +23,7 @@
 
 + (NSNumber *)decodeLength:(NSData *)data atIndex:(NSUInteger *)index {
     if (*index >= data.length) {
-        NSLog(@"❌ decodeLength: Index fuera de rango.");
+        NSLog(@" decodeLength: Index fuera de rango.");
         return nil;
     }
 
@@ -41,14 +41,14 @@
     }
 
     if (num2 > 6) {
-        NSLog(@"❌ decodeLength: Longitud mayor a 48 bits no soportada. Ignorando...");
+        NSLog(@" decodeLength: Longitud mayor a 48 bits no soportada. Ignorando...");
         return nil;
     }
 
     uint32_t num = 0;
     for (int i = 0; i < num2; i++) {
         if (*index >= data.length) {
-            NSLog(@"❌ decodeLength: Lectura fuera de rango.");
+            NSLog(@" decodeLength: Lectura fuera de rango.");
             return nil;
         }
 
@@ -70,14 +70,14 @@
         ITag *child = [[ITag alloc] initWithData:data atIndex:&i];
 
         if (!child) {
-            NSLog(@"❌ getChilds: Fallo en la creación del hijo. Offset %lu", (unsigned long)i);
+            NSLog(@"getChilds: Fallo en la creación del hijo. Offset %lu", (unsigned long)i);
             break;
         }
 
         NSNumber *childLength = [self decodeLength:data atIndex:&i];
 
         if (!childLength) {
-            NSLog(@"❌ getChilds: Longitud inválida en offset %lu. Ignorando este hijo...", (unsigned long)i);
+            NSLog(@"getChilds: Longitud inválida en offset %lu. Ignorando este hijo...", (unsigned long)i);
             continue;
         }
 
@@ -85,7 +85,7 @@
             [self getChilds:data tag:child length:childLength start:i];
         } else {
             if (i + childLength.unsignedIntegerValue > data.length) {
-                NSLog(@"❌ getChilds: Invalid range {i:%lu, length:%lu} exceeds data length %lu",
+                NSLog(@"getChilds: Invalid range {i:%lu, length:%lu} exceeds data length %lu",
                       (unsigned long)i, (unsigned long)childLength.unsignedIntegerValue, (unsigned long)data.length);
                 return;
             }
@@ -105,7 +105,7 @@
 
     NSNumber *len = [self decodeLength:data atIndex:&i];
     if (!len) {
-        NSLog(@"❌ decode: Longitud inválida. Ignorando este nodo...");
+        NSLog(@"decode: Longitud inválida. Ignorando este nodo...");
         return nil;
     }
 
@@ -113,27 +113,26 @@
     if (tag.isConstructed) {
         [self getChilds:data tag:tag length:len start:num];
 
-        // **💡 Nueva validación: Si no tiene hijos después de `getChilds`, algo salió mal**
         if (tag.childs.count == 0) {
-            NSLog(@"⚠️ decode: Nodo construido sin hijos. Posible error en parsing.");
+            NSLog(@" decode: Nodo construido sin hijos. Posible error en parsing.");
         }
 
     } else if (tag.isUniversal && (tag.tagNumber == 3 || tag.tagNumber == 4)) {
         @try {
             if (tag.tagNumber == 3 && ((uint8_t *)data.bytes)[++i] != 0) {
-                NSLog(@"❌ decode: BitString con bits no usados. Ignorando...");
+                NSLog(@"decode: BitString con bits no usados. Ignorando...");
                 return nil;
             }
             [self getChilds:data tag:tag length:len start:num];
 
             for (ITag *child in tag.childs) {
                 if ([child isEoc]) {
-                    NSLog(@"❌ decode: Encontrado EOC inválido en contenido.");
+                    NSLog(@"decode: Encontrado EOC inválido en contenido.");
                     return nil;
                 }
             }
         } @catch (NSException *e) {
-            NSLog(@"⚠️ decode: Excepción atrapada en parsing. Eliminando hijos...");
+            NSLog(@"decode: Excepción atrapada en parsing. Eliminando hijos...");
             [tag.childs removeAllObjects];
         }
     }
@@ -141,12 +140,12 @@
     // **📌 Última validación antes de devolver `tag`**
     if (tag.childs.count == 0) {
         if (!len) {
-            NSLog(@"❌ decode: Longitud inválida en offset %lu. Ignorando este nodo...", (unsigned long)num);
+            NSLog(@"decode: Longitud inválida en offset %lu. Ignorando este nodo...", (unsigned long)num);
             return nil;
         }
 
         if (num + len.unsignedIntegerValue > data.length) {
-            NSLog(@"❌ decode: Invalid range {num:%lu, length:%lu} exceeds data length %lu",
+            NSLog(@"decode: Invalid range {num:%lu, length:%lu} exceeds data length %lu",
                   (unsigned long)num, (unsigned long)len.unsignedIntegerValue, (unsigned long)data.length);
             return nil;
         }
@@ -160,7 +159,7 @@
 
 + (ITag *)decode:(NSData *)data atIndex:(NSUInteger *)index {
     if (*index >= data.length) {
-        NSLog(@"❌ decode: Índice fuera de rango (%lu)", (unsigned long)*index);
+        NSLog(@"decode: Índice fuera de rango (%lu)", (unsigned long)*index);
         return nil;
     }
 
@@ -168,7 +167,7 @@
 
     NSNumber *len = [self decodeLength:data atIndex:index];
     if (!len) {
-        NSLog(@"❌ decode: Longitud inválida. Ignorando nodo...");
+        NSLog(@"decode: Longitud inválida. Ignorando nodo...");
         return nil;
     }
 
@@ -179,13 +178,13 @@
     } else if (tag.isUniversal && (tag.tagNumber == 3 || tag.tagNumber == 4)) {
         @try {
             if (tag.tagNumber == 3 && ((uint8_t *)data.bytes)[(*index)++] != 0) {
-                NSLog(@"❌ decode: BitString con bits no usados. Ignorando...");
+                NSLog(@"decode: BitString con bits no usados. Ignorando...");
                 return nil;
             }
             [self getChilds:data tag:tag length:len start:num];
             for (ITag *child in tag.childs) {
                 if ([child isEoc]) {
-                    NSLog(@"❌ decode: Encontrado EOC inválido en contenido.");
+                    NSLog(@"decode: Encontrado EOC inválido en contenido.");
                     return nil;
                 }
             }
@@ -196,12 +195,12 @@
 
     if (tag.childs.count == 0) {
         if (!len) {
-            NSLog(@"❌ decode: Longitud inválida en offset %lu. Ignorando nodo...", (unsigned long)num);
+            NSLog(@"decode: Longitud inválida en offset %lu. Ignorando nodo...", (unsigned long)num);
             return nil;
         }
 
         if (num + len.unsignedIntegerValue > data.length) {
-            NSLog(@"❌ decode: Rango inválido {num:%lu, length:%lu} excede longitud %lu",
+            NSLog(@"decode: Rango inválido {num:%lu, length:%lu} excede longitud %lu",
                   (unsigned long)num, (unsigned long)len.unsignedIntegerValue, (unsigned long)data.length);
             return nil;
         }
@@ -217,7 +216,7 @@
     NSMutableArray<ITag *> *flatList = [NSMutableArray array];
 
     if (!tag) {
-        NSLog(@"❌ desctructurizeASN1: El tag es nulo. Ignorando...");
+        NSLog(@"desctructurizeASN1: El tag es nulo. Ignorando...");
         return flatList;
     }
 
