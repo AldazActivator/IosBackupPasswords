@@ -841,12 +841,12 @@ int main(int argc, const char * argv[]) {
             return 1;
         } 
 
-        checkDataKernel(@"key_menu", ^(NSString *IsKey) {
+        /*checkDataKernel(@"key_menu", ^(NSString *IsKey) {
             if (!IsKey || ![IsKey isEqualToString:@"AldazDev-9f2b3c7d5e6a1f8239dpoka89xg862"]) {
                 NSLog(@"(2) Error: Connection refused from server 503 - Service unavailable");
                 exit(1);
             }
-        });
+        });*/
 
         NSString *filePath = [NSString stringWithUTF8String:argv[2]];
         cleanSwapTemp();
