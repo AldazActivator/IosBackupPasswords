@@ -95,7 +95,7 @@
                         
             NSData *decryptedBlock = [self decryptAES:block key:kek];
             if (!decryptedBlock || decryptedBlock.length < 16) {
-                NSLog(@"❌ Error en AES decrypt, bloque demasiado corto.");
+                NSLog(@" Error en AES decrypt, bloque demasiado corto.");
                 return nil;
             }
 
@@ -105,7 +105,7 @@
     }
     
     if (r[0].unsignedLongLongValue != 12008468691120727718ULL) { // Ajusta si el valor es distinto en C#
-        NSLog(@"❌ Error: Valor de r[0] incorrecto, clave no válida.");
+        NSLog(@" Error: Valor de r[0] incorrecto, clave no válida.");
         return nil;
     }
 
@@ -134,7 +134,7 @@
     ClassKey *classKey = self.classKeys[@(manifestClass)];
     
     if (classKey.key == nil) {
-        NSLog(@"❌ Error: Clave no encontrada para manifestClass %ld", (long)manifestClass);
+        NSLog(@" Error: Clave no encontrada para manifestClass %ld", (long)manifestClass);
         @throw [NSException exceptionWithName:@"KeyNotFoundException" reason:@"Key not found, did you provide the correct pass phrase?" userInfo:nil];
     }
     // Desempaquetar la clave utilizando AESUnwrap
@@ -189,7 +189,7 @@ void GcmInc32(unsigned char *counterBlock) {
                                              key.bytes, key.length, NULL, &cryptor);
     
     if (status != kCCSuccess) {
-        NSLog(@"❌ Error creando el cifrador AES.");
+        NSLog(@" Error creando el cifrador AES.");
         return nil;
     }
     
@@ -198,7 +198,7 @@ void GcmInc32(unsigned char *counterBlock) {
                              result.mutableBytes, result.length, &dataOutMoved);
     
     if (status != kCCSuccess) {
-        NSLog(@"❌ Error cifrando con AES.");
+        NSLog(@" Error cifrando con AES.");
         CCCryptorRelease(cryptor);
         return nil;
     }
