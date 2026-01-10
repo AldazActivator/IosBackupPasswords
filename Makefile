@@ -8,7 +8,7 @@ SQLITE_DIR = sqlite-amalgamation-$(SQLITE_VERSION)
 SQLITE_URL = https://www.sqlite.org/2024/sqlite-amalgamation-$(SQLITE_VERSION).zip
 
 sqlite:
-	@echo "📥 Compilando SQLite como binario universal..."
+	@echo " Compilando SQLite como binario universal..."
 	@if [ ! -f sqlite-amalgamation-$(SQLITE_VERSION).zip ]; then \
 		echo "Error: sqlite-amalgamation-$(SQLITE_VERSION).zip no encontrado"; \
 		exit 1; \
@@ -17,7 +17,7 @@ sqlite:
 	@cd $(SQLITE_DIR) && gcc -arch arm64 -DSQLITE_THREADSAFE=1 -DSQLITE_ENABLE_FTS4 -DSQLITE_ENABLE_FTS5 -c sqlite3.c -o sqlite3_arm64.o
 	@cd $(SQLITE_DIR) && gcc -arch x86_64 -DSQLITE_THREADSAFE=1 -DSQLITE_ENABLE_FTS4 -DSQLITE_ENABLE_FTS5 -c sqlite3.c -o sqlite3_x86_64.o
 	@cd $(SQLITE_DIR) && libtool -static -o libsqlite3.a sqlite3_arm64.o sqlite3_x86_64.o
-	@echo "✅ SQLite compilado como binario universal."
+	@echo "SQLite compilado como binario universal."
 
 SQLITE_LIB = $(SQLITE_DIR)/libsqlite3.a
 SQLITE_INCLUDE = $(SQLITE_DIR)
@@ -55,31 +55,31 @@ $(OBJS_ARM64): %_arm64.o: %.m
 
 AldazDevPET_arm64: $(OBJS_ARM64)
 	$(CC) $(CFLAGS_ARM64) -o AldazDevPET_arm64 $(OBJS_ARM64) $(LIBS) $(FRAMEWORKS)
-	@echo "✅ Compilación completada para arm64."
+	@echo " Compilación completada para arm64."
 
 $(OBJS_X86_64): %_x86_64.o: %.m
 	$(CC) $(CFLAGS_X86_64) -c $< -o $@
 
 AldazDevPET_x86_64: $(OBJS_X86_64)
 	$(CC) $(CFLAGS_X86_64) -o AldazDevPET_x86_64 $(OBJS_X86_64) $(LIBS) $(FRAMEWORKS)
-	@echo "✅ Compilación completada para x86_64."
+	@echo " Compilación completada para x86_64."
 
 AldazDevPET: AldazDevPET_arm64 AldazDevPET_x86_64
 	lipo -create -output AldazDevPET AldazDevPET_arm64 AldazDevPET_x86_64
-	@echo "✅ Binario universal creado: $(TARGET)"
+	@echo " Binario universal creado: $(TARGET)"
 
 sign: AldazDevPET
-	@echo "🔒 Firmando binario con ldid..."
+	@echo " Firmando binario con ldid..."
 	@ldid -S$(ENTITLEMENTS) AldazDevPET || { echo "Error al firmar el binario"; exit 1; }
 	@chmod +x AldazDevPET
-	@echo "✅ Binario firmado con permisos extendidos."
+	@echo " Binario firmado con permisos extendidos."
 
 verify_permissions:
-	@echo "🔍 Verificando permisos del binario..."
+	@echo " Verificando permisos del binario..."
 	@codesign -dvv ./AldazDevPET || { echo "Error al verificar la firma"; exit 1; }
-	@echo "✅ Verificación completada."
+	@echo " Verificación completada."
 
 clean:
 	rm -f $(OBJS_ARM64) $(OBJS_X86_64) AldazDevPET_arm64 AldazDevPET_x86_64 AldazDevPET $(ENTITLEMENTS)
 	@rm -rf $(SQLITE_DIR)
-	@echo "🤍 Archivos eliminados."
+	@echo " Archivos eliminados."
